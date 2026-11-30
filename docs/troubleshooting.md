@@ -15,3 +15,11 @@
 | 오디오 재생·녹음이 안 됨 | 무음 stub과 오디오 정책 초기화 여부, USB 장치 열거, 실제 USB 마이크 녹음을 각각 확인합니다. 아날로그 WM8960은 미해결입니다. |
 
 플래싱 중 오류가 나면 부팅을 계속하기 전에 쓰기 응답, 적용된 파티션 및 백업을 확인합니다. `vendor_boot_a`, `vendor_a`, `vbmeta_a`는 같은 묶음으로 유지합니다. 부트로더·커널·파티션의 확인된 조합은 [manifest](../manifest/ti-11.00.01.json)에 있습니다.
+
+## 빠른 빌드의 입력 문제
+
+| 증상 | 확인할 내용 |
+| --- | --- |
+| `panel-simple.ko 없음` 또는 `pwm_bl.ko 없음` | CRZ 기준 모듈 두 파일 또는 기존 CRZ vendor boot를 `inputs/`에 준비합니다. 순정 TI 패널 모듈은 CRZ 패널용 설정이 다릅니다. [입력 준비](install.md#3-android-이미지-재생성) |
+| AVB 도구 또는 키 없음 | `./setup.sh`를 실행합니다. 순정 vbmeta와 일치하는 공개 AOSP 개발용 테스트 키를 받습니다. [도구 준비](install.md#1-순정-이미지와-도구-준비) |
+| AVB 공개 부분 불일치 | 순정 vbmeta가 TI 11.00.01 eMMC userdebug 배포본의 파일인지 확인합니다. |

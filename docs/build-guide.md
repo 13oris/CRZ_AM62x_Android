@@ -1,4 +1,6 @@
-# 패치 적용과 빌드
+# 개별 소스 빌드와 이미지 생성
+
+일반적인 이미지 검증과 설치는 [설치 매뉴얼](install.md)을 따르세요. 아래 명령은 U-Boot·모듈을 직접 빌드하거나 개별 경로를 지정할 때 사용합니다.
 
 ## 작업 사본 준비
 
@@ -13,7 +15,7 @@
   --uboot-archive "$TI_UBOOT_ARCHIVE" --kernel-archive "$TI_KERNEL_ARCHIVE" "$TI_IMAGES"
 ```
 
-위 변수에는 각각 `AM62x_11.00.01_Uboot_ef2eb76b65.tgz`와 `AM62x_11.00.01_Kernel_e9a61e5d36.tar`를 지정합니다. Git 방식은 `--uboot`와 `--kernel`을 사용합니다. 한 소스만 필요한 경우 해당 소스 옵션만 전달할 수 있습니다. Android 이미지 입력만 준비하려면 `--images-only`를 사용합니다. AOSP 소스 루트에 `--images "$TI_IMAGES"`를 함께 넘기면 선택된 Android manifest와 관련 프로젝트 SHA도 검사합니다.
+위 변수에는 각각 `AM62x_11.00.01_Uboot_ef2eb76b65.tgz`와 `AM62x_11.00.01_Kernel_e9a61e5d36.tar`를 지정합니다. U-Boot 아카이브와 커널 `.tgz`는 [TI 11.00.01 다운로드](https://www.ti.com/tool/download/PROCESSOR-SDK-ANDROID-AM62X/11.00.01)에 있습니다. 기준 커널 `.tar`는 같은 `.tgz`를 `gzip -dc`로 압축 해제해 준비합니다. Git 방식은 `--uboot`와 `--kernel`을 사용합니다. 한 소스만 필요한 경우 해당 소스 옵션만 전달할 수 있습니다. Android 이미지 입력만 준비하려면 `--images-only`를 사용합니다. AOSP 소스 루트에 `--images "$TI_IMAGES"`를 함께 넘기면 선택된 Android manifest와 관련 프로젝트 SHA도 검사합니다.
 
 출력에는 `u-boot/` 소스 사본과 `module-source/`의 두 모듈 소스, `dtb/`, vendor boot 헤더·ramdisk 텍스트, `vendor/` 설정, 추출된 `stock/vendor_a.img` 및 `policy-inputs/`가 포함됩니다. 순정 파일을 담은 이 디렉터리는 빌드 작업용입니다. 적용은 임시 작업 디렉터리에서 끝까지 검사한 뒤 한 번에 공개합니다. 같은 작업 경로로 재실행하면 준비 기록과 출력 파일 해시를 확인합니다. 변경되었거나 앞선 버전의 준비 디렉터리는 보존하고 새 경로를 지정하세요.
 
@@ -31,6 +33,8 @@ Ubuntu aarch64에서 실행할 때는 기존 GNU ARM 및 AArch64 교차 도구�
 과거 작업 VM에서 저장된 CRZ A53 빌드 명령은 `make O=build-a53-android CROSS_COMPILE=aarch64-linux-gnu- -j4`이고, 해당 출력 디렉터리에 미리 준비된 Android `.config`가 있었습니다. 당시 R5 GP `tiboot3.bin`과 A53 `u-boot.img`는 릴리스와 일치합니다. 릴리스 `tispl.bin`은 별도로 보존한 당시 파일과 일치했으며 현재 VM 빌드 출력과 다릅니다. [TI AM62x 부트로더 빌드](https://software-dl.ti.com/processor-sdk-android/esd/AM62X/11_00_01/docs/android/Foundational_Components_Bootloaders.html)
 
 ## 커널 모듈
+
+정확한 ABI가 준비된 Linux 커널 빌드 환경에서만 이 단계를 사용합니다. TI 고정 커밋의 `kernel/6.12/`에는 `kernel_aarch64_dot_config`, `kernel_aarch64_Module.symvers`, `kernel-headers.tar.gz`가 있습니다. 앞의 두 파일은 각각 `.config`, `Module.symvers`에 해당하며 manifest에 기록된 해시와 일치합니다. O= 디렉터리에는 Kbuild의 생성 헤더와 빌드 도구도 필요합니다. [TI 커널 ABI 입력](https://git.ti.com/cgit/android/device-ti-am62x-kernel/tree/kernel/6.12?id=a8651e78a80f685662c05caf7e58fc2857fe82d7) · [TI 커널 빌드 가이드](https://software-dl.ti.com/processor-sdk-android/esd/AM62X/11_00_01/docs/android/Foundational_Components_Kernel.html) · [고정 x86 Clang 소스](https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/77c95e8253c2c82ffd4fee92c0ad9f5ac1e8ca04/clang-r536225/)
 
 ```sh
 ./scripts/build.sh modules --work-dir "$CRZ_WORK" \
@@ -53,7 +57,7 @@ Ubuntu aarch64에서 실행할 때는 기존 GNU ARM 및 AArch64 교차 도구�
 ./scripts/verify.sh images --images "$CRZ_IMAGES_OUT"
 ```
 
-- `CRZ_MODULES`에는 모듈 5개를 준비합니다. `edt-ft5x06.ko`, `zram.ko`, `zsmalloc.ko`는 TI `device/ti/am62x-kernel` 프로젝트의 `kernel/6.12/`에서 가져오며 기준 해시가 일치해야 합니다. 새 패널·PWM 모듈을 사용할 때는 `--module-symvers "$TI_KERNEL_OUT/Module.symvers"`를 추가합니다. 이미지 빌드 전에 ARM64 모듈 형식, vermagic, 모듈명, 종속성, 패널 alias 및 import CRC를 확인합니다.
+- `CRZ_MODULES`에는 모듈 5개를 준비합니다. `edt-ft5x06.ko`, `zram.ko`, `zsmalloc.ko`는 TI `device/ti/am62x-kernel` 프로젝트의 `kernel/6.12/`에서 가져오며 기준 해시가 일치해야 합니다. 새 패널·PWM 모듈을 사용할 때는 `--module-symvers "$TI_KERNEL_OUT/Module.symvers"`를 추가합니다. 참조 모듈은 SHA-256으로 확인합니다. 그 외 재빌드 모듈은 ARM64 형식, vermagic, 모듈명, 종속성, 패널 alias 및 import CRC를 확인합니다.
 - 스크립트는 순정 `super.img`에서 추출하고 SHA-256을 확인한 CIL 파일을 사용합니다. 같은 입력을 별도 경로에 이미 준비했다면 `--policy-inputs`로 지정할 수 있습니다. 정책 컴파일은 기존 작업과 같은 `secilc -m -M true -G -c 30`을 사용합니다. [정책 입력 경로와 해시](../manifest/ti-11.00.01.json)
 - `TI_AVB_KEY_FILE`은 해당 TI 개발 배포본이 신뢰하는 AVB 서명 키 경로입니다. 스크립트는 공개 부분이 순정 `vbmeta.img`와 일치하는지 확인하고 키 파일은 작업 산출물에 넣지 않습니다. 정책과 입력이 일치하고 AVB 서명·descriptor 검증이 끝나야 최종 출력이 생깁니다.
 - 출력은 `boot_a.img`, `init_boot_a.img`, `dtbo_a.img`, `vendor_boot_a.img`, `vendor_a.img`, `vbmeta_a.img`, `SHA256SUMS`, `build-report.json`입니다. vendor·vbmeta는 라이선스 고지를 보존한 텍스트와 파일시스템 재구성에 따라 기존 배포 이미지와 해시가 달라질 수 있습니다.
