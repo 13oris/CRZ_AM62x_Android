@@ -1,0 +1,14 @@
+connected to 127.0.0.1:11883, subscribed to audio-event
+Received 0 message(s); expected 0
+connected to 127.0.0.1:11883, subscribed to audio-event
+{"device":"CRZ AM62x (Linux)","event_id":1,"class":"Siren","score":0.91,"threshold":0.4,"time":1795746262}
+Popup request: Siren detected / CRZ AM62x (Linux) at 11:24 KST
+Score 0.91 (threshold 0.40)
+TTS request: Siren detected on CRZ AM62x (Linux) at 11:24.
+Received 1 message(s); expected 1
+connected to 127.0.0.1:11883, subscribed to audio-event
+{"device":"CRZ AM62x (Linux)","event_id":2,"class":"Civil defense siren","score":0.91,"threshold":0.4,"time":1795746336}
+Popup request: Civil defense siren detected / CRZ AM62x (Linux) at 11:25 KST
+Score 0.91 (threshold 0.40)
+TTS request: Civil defense siren detected on CRZ AM62x (Linux) at 11:25.
+Received 1 message(s); expected 1

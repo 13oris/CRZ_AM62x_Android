@@ -1,0 +1,5 @@
+# Preserve the shared INI and upstream notices byte for byte.
+app/src/main/assets/config.ini -text -whitespace
+licenses/Paho-EDL-1.0.txt -text -whitespace
+licenses/Paho-about.html -text -whitespace
+gradlew.bat text eol=crlf
