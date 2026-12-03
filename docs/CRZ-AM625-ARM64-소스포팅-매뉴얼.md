@@ -4,7 +4,7 @@ CRZ AM625 **GP** 보드와 빈 eMMC에서 시작합니다. TI Android SDK **11.0
 
 ## 0. 준비물과 터미널
 
-- **설치 키트 ZIP** · 매뉴얼, CRZ 패치, SD 설치 도구, APK와 시험용 WAV를 받습니다. [GitHub 릴리스](https://github.com/13oris/CRZ_AM62x_Android/releases/tag/crz-android16-install-v4) · [설치 키트 ZIP](https://github.com/13oris/CRZ_AM62x_Android/releases/download/crz-android16-install-v4/CRZ-AM625-ARM64-source-kit.zip)
+- **설치 키트 ZIP** · 매뉴얼, CRZ 패치, SD 설치 도구, APK와 시험용 WAV를 받습니다. [GitHub packages 폴더](https://github.com/13oris/CRZ_AM62x_Android/tree/main/packages) · [설치 키트 ZIP](https://raw.githubusercontent.com/13oris/CRZ_AM62x_Android/main/packages/CRZ-AM625-ARM64-source-kit.zip)
 - **장비** · CRZ AM625 GP 보드와 전원, BSD101WX1-300 10.1인치 LCD, 디버그 UART 어댑터, 지워도 되는 microSD와 USB 리더. 실시간 인식까지 시험하려면 USB 마이크를 준비합니다.
 - **Mac과 Ubuntu** · Apple Silicon Mac과 UTM의 ARM64 Ubuntu에서 진행합니다. Ubuntu를 처음 준비할 때는 UTM에서 **Virtualize → Linux**를 선택하고 Ubuntu Server **ARM64** ISO로 설치합니다. 설치 후 Ubuntu 창에서 `uname -m`이 `aarch64`인지 확인합니다. [UTM 설치](https://docs.getutm.app/installation/macos/) · [Ubuntu Server ARM64 다운로드](https://ubuntu.com/download/server/arm)
 
@@ -12,25 +12,31 @@ CRZ AM625 **GP** 보드와 빈 eMMC에서 시작합니다. TI Android SDK **11.0
 
 ## 1. TI 원본을 다운로드하고 CRZ 패치 적용
 
-CRZ 설치 키트는 GitHub, Android 16 원본은 TI에서 받습니다. 이 매뉴얼에서 사용하는 TI 파일 이름은 **`AM62x_userdebug_11.00.01_emmc.tgz`**입니다. Mac이 압축을 풀어 저장한 동일 배포본의 `.tar`도 사용할 수 있습니다. [GitHub 릴리스](https://github.com/13oris/CRZ_AM62x_Android/releases/tag/crz-android16-install-v4) · [TI 공식 다운로드](https://www.ti.com/tool/download/PROCESSOR-SDK-ANDROID-AM62X/11.00.01)
+CRZ 설치 키트는 GitHub 저장소의 `packages/`에서, Android 16 원본은 TI에서 받습니다. 이 매뉴얼에서 사용하는 TI 파일 이름은 **`AM62x_userdebug_11.00.01_emmc.tgz`**입니다. Mac이 압축을 풀어 저장한 동일 배포본의 `.tar`도 사용할 수 있습니다. [GitHub packages 폴더](https://github.com/13oris/CRZ_AM62x_Android/tree/main/packages) · [TI 공식 다운로드](https://www.ti.com/tool/download/PROCESSOR-SDK-ANDROID-AM62X/11.00.01)
 
 ### 1.1. Ubuntu에서 설치 키트와 TI 파일 받기
 
-**Ubuntu 터미널**에서 도구를 설치하고 GitHub에서 ZIP과 SHA-256 파일을 받습니다. `CRZ-AM625-ARM64-source-kit.zip: OK`가 나오면 압축을 풉니다.
+**Ubuntu 터미널**에서 도구를 설치하고 GitHub의 `packages/`에서 ZIP과 SHA-256 파일을 받습니다. `CRZ-AM625-ARM64-source-kit.zip: OK`가 나오면 압축을 풉니다. 이미 풀어 둔 설치 키트가 있으면 `Downloads`의 `.previous.*` 폴더로 옮겨 보관합니다.
 
 ```sh
 sudo apt update && sudo apt install -y unzip zstd python3 wget parted dosfstools mtools eject usbutils gdisk e2fsprogs u-boot-tools
 ```
 
 ```sh
-KIT_URL=https://github.com/13oris/CRZ_AM62x_Android/releases/download/crz-android16-install-v4
+KIT_URL=https://raw.githubusercontent.com/13oris/CRZ_AM62x_Android/main/packages
 KIT_ZIP=CRZ-AM625-ARM64-source-kit.zip
+KIT_DIR=CRZ-AM625-Android16-install-kit-v4
 mkdir -p "$HOME/Downloads" &&
 (
   cd "$HOME/Downloads" &&
   wget -O "$KIT_ZIP" "$KIT_URL/$KIT_ZIP" &&
   wget -O "$KIT_ZIP.sha256" "$KIT_URL/$KIT_ZIP.sha256" &&
-  sha256sum -c "$KIT_ZIP.sha256" &&
+  sha256sum -c "$KIT_ZIP.sha256" || exit 1
+  if [ -e "$KIT_DIR" ]; then
+    KIT_BACKUP="$(mktemp -d "$KIT_DIR.previous.XXXXXX")" &&
+    mv -- "$KIT_DIR" "$KIT_BACKUP/" || exit 1
+    printf '기존 설치 키트 보관 위치: %s\n' "$HOME/Downloads/$KIT_BACKUP/$KIT_DIR"
+  fi
   unzip -n "$KIT_ZIP"
 )
 ```
