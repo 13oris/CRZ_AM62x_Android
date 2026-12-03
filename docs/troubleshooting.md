@@ -1,5 +1,7 @@
 # 문제 해결
 
+설치 SD와 eMMC 첫 부팅은 [ARM64 설치 매뉴얼](CRZ-AM625-ARM64-소스포팅-매뉴얼.md)을 기준으로 점검합니다.
+
 | 증상 | 확인할 내용 |
 | --- | --- |
 | SHA-256 또는 manifest가 다름 | TI AM62x GP eMMC **11.00.01 userdebug** 자료와 정확한 소스 기준을 확인합니다. [입력과 경로](reproduction-inputs.md) |
@@ -20,6 +22,6 @@
 
 | 증상 | 확인할 내용 |
 | --- | --- |
-| `panel-simple.ko 없음` 또는 `pwm_bl.ko 없음` | CRZ 기준 모듈 두 파일 또는 기존 CRZ vendor boot를 `inputs/`에 준비합니다. 순정 TI 패널 모듈은 CRZ 패널용 설정이 다릅니다. [입력 준비](install.md#3-android-이미지-재생성) |
-| AVB 도구 또는 키 없음 | `./setup.sh`를 실행합니다. 순정 vbmeta와 일치하는 공개 AOSP 개발용 테스트 키를 받습니다. [도구 준비](install.md#1-순정-이미지와-도구-준비) |
+| `panel-simple.ko 없음` 또는 `pwm_bl.ko 없음` | CRZ 기준 모듈 두 파일 또는 기존 CRZ vendor boot를 `inputs/`에 준비합니다. 순정 TI 패널 모듈은 CRZ 패널용 설정이 다릅니다. [입력 준비](build-guide.md#기준-모듈로-android-이미지-재생성) |
+| AVB 도구 또는 키 없음 | `./setup.sh`를 실행합니다. 순정 vbmeta와 일치하는 공개 AOSP 개발용 테스트 키를 받습니다. [도구 준비](build-guide.md#순정-이미지와-도구-준비) |
 | AVB 공개 부분 불일치 | 순정 vbmeta가 TI 11.00.01 eMMC userdebug 배포본의 파일인지 확인합니다. |

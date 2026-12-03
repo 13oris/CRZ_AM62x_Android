@@ -1,6 +1,56 @@
 # 개별 소스 빌드와 이미지 생성
 
-일반적인 이미지 검증과 설치는 [설치 매뉴얼](install.md)을 따르세요. 아래 명령은 U-Boot·모듈을 직접 빌드하거나 개별 경로를 지정할 때 사용합니다.
+새 보드를 설치할 때는 [ARM64 설치 매뉴얼](CRZ-AM625-ARM64-소스포팅-매뉴얼.md)을 따르세요. 이 문서의 명령은 저장소를 복제한 개발자가 패치를 검사하거나 U-Boot·커널 모듈·Android 이미지를 각각 빌드할 때 사용합니다.
+
+## 저장소의 빠른 빌드
+
+저장소 루트의 Ubuntu 터미널에서 실행합니다. CRZ 기준 모듈 또는 정확한 ABI로 직접 만든 모듈이 있으면 Android 이미지를 생성할 수 있습니다.
+
+### 순정 이미지와 도구 준비
+
+[AM62x_userdebug_11.00.01_emmc.tgz](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_userdebug_11.00.01_emmc.tgz)를 내려받습니다. [TI 11.00.01 다운로드와 체크섬](https://www.ti.com/tool/download/PROCESSOR-SDK-ANDROID-AM62X/11.00.01) 사용하는 압축 파일은 TI 페이지의 SHA-256과 비교합니다. 스크립트는 압축 해제된 순정 이미지의 SHA-256도 [고정 manifest](../manifest/ti-11.00.01.json)로 확인합니다.
+
+```sh
+./setup.sh
+mkdir -p ../CRZ_AM62x_Android-work/{stock,inputs}
+tar --strip-components=1 -xf ~/Downloads/AM62x_userdebug_11.00.01_emmc.tgz -C ../CRZ_AM62x_Android-work/stock
+```
+
+`stock/` 바로 아래에 `boot.img`와 `super.img`가 있어야 합니다. 예시는 checkout 이름이 `CRZ_AM62x_Android`일 때의 경로입니다. 이름을 바꿨다면 스크립트가 출력한 작업 폴더를 사용합니다.
+
+`setup.sh`가 Ubuntu 패키지, DTC 1.7.2, 이미지 서명·FEC 도구와 AOSP의 공개 개발용 AVB 테스트 키를 준비합니다. 테스트 키의 공개 부분은 이미지 빌드 중 TI 순정 `vbmeta.img`와 대조합니다. 이 키는 TI userdebug 재현용입니다. [AOSP 키 출처](https://android.googlesource.com/platform/external/avb/+/refs/tags/android-16.0.0_r2/test/data/testkey_rsa4096.pem)
+
+### 패치 적용 검사
+
+```sh
+./build.sh check
+```
+
+`사전 검사 성공`이 나오면 완료입니다. 순정 이미지의 해시와 패치 적용 및 역적용 가능 여부를 확인하며, 보드와 별도 CRZ 모듈 없이 실행할 수 있습니다.
+
+### 기준 모듈로 Android 이미지 재생성
+
+`../CRZ_AM62x_Android-work/inputs/`에 다음 중 하나를 준비합니다.
+
+| 입력 | 준비 방법 |
+| --- | --- |
+| CRZ 기준 모듈 2개 | 담당자가 제공한 `panel-simple.ko`와 `pwm_bl.ko`를 넣습니다. 둘 다 [기준 모듈 SHA-256](../manifest/ti-11.00.01.json)을 검사합니다. |
+| 기존 CRZ vendor boot 이미지 | 기존 배포본의 `vendor_boot_a.img`를 `reference-vendor_boot.img`라는 이름으로 넣습니다. 스크립트가 모듈 두 개를 추출해 각각 기준 SHA-256을 확인합니다. |
+| 직접 빌드한 모듈 | [모듈 소스 빌드](#커널-모듈)에서 만든 두 모듈과 해당 SDK ABI의 `Module.symvers`를 넣습니다. 빌드가 기준 import CRC와 일치하는지 확인합니다. |
+
+모듈 ZIP을 받았다면 저장소 루트에서 풀 수 있습니다.
+
+```sh
+python3 -m zipfile -e ~/Downloads/CRZ_AM62x_Android-module-inputs.zip ../CRZ_AM62x_Android-work/inputs
+```
+
+TI 순정 `super.img`에 있는 `edt-ft5x06.ko`, `zram.ko`, `zsmalloc.ko`는 자동으로 추출하고 해시를 확인합니다. 같은 이름의 TI 순정 패널 모듈은 CRZ LCD용 변경을 포함하지 않습니다.
+
+```sh
+./build.sh android
+```
+
+완료되면 작업 폴더의 `android/`에 슬롯 A 이미지 6개와 `SHA256SUMS`, `build-report.json`이 생깁니다. ext4, SELinux 정책, AVB 검증과 최종 이미지 해시 검사가 통과해야 완료입니다. 기존 출력 폴더는 보존되므로 다시 빌드할 때는 해당 폴더를 먼저 다른 이름으로 옮깁니다.
 
 ## 작업 사본 준비
 

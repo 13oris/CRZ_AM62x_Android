@@ -1,4 +1,6 @@
-# SD·eMMC 설치와 검증
+# 기존 보드의 부분 플래싱과 복구
+
+새 보드 전체 설치에는 [ARM64 설치 매뉴얼](CRZ-AM625-ARM64-소스포팅-매뉴얼.md)의 microSD·UART 절차를 사용합니다. 아래 명령은 기존 보드에서 개별 이미지를 시험하거나 복구하는 개발 작업에 사용합니다.
 
 ## 대상 확인
 
@@ -23,9 +25,7 @@ lsblk -o NAME,SIZE,MODEL,TRAN,RM,FSTYPE,MOUNTPOINTS
 
 ## 빈 eMMC의 TI 기반 설치
 
-기존 보드에서는 SD 복구 Linux에서 필요한 eMMC 영역을 교체하고 SD 없이 냉간 부팅을 확인했습니다. 빈 CRZ 보드에서 아래 TI 기반 설치를 처음부터 끝까지 시험한 결과는 **미검증**입니다.
-
-TI 11.00.01 eMMC 전용 배포본을 준비하고 SD U-Boot에서 `mmc list`와 `fastboot 0`을 실행합니다. 호스트에서 `fastboot devices`로 대상 장치의 serial을 확인합니다. TI의 GP EVM 안내는 배포본 디렉터리에서 `sudo ./flashall.sh --board am62x-sk`로 GPT와 기반 이미지를 설치합니다. 이 명령은 eMMC 데이터를 덮어쓰기 때문에 장치가 한 대인지, 지정한 보드인지, 백업이 준비됐는지 확인하고 설치 승인 후 실행합니다. CRZ U-Boot의 RAM 환경에서는 `saveenv`를 사용하지 않습니다. [TI 11.00.01 eMMC 플래싱](https://software-dl.ti.com/processor-sdk-android/esd/AM62X/11_00_01/docs/android/Overview_Flashing.html)
+SD 작성, U-Boot 사전 검사, eMMC 기록과 첫 부팅은 [ARM64 설치 매뉴얼 3–7절](CRZ-AM625-ARM64-소스포팅-매뉴얼.md#3-설치-sd-만들기)에 정리되어 있습니다.
 
 ## 이미 TI 기반 이미지가 있는 보드
 
